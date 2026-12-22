@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>小腳丫出任務！足弓救援隊</title>
+  <style>
+    :root {
+      --bg-top: #BCE7FF;
+      --bg-mid: #EAF7FF;
+      --bg-bot: #E6FCEB;
+      --surface: #FFFDF9;
+      --card: #FFFFFF;
+      --ink: #24364B;
+      --muted: #60758E;
+      --line: #E2EDF7;
+      --sky: #46B3FA;
+      --sky-dark: #1E82C9;
+      --coral: #FF7BAC;
+      --coral-dark: #D64B82;
+      --mint: #42D38F;
+      --mint-dark: #1FA365;
+      --gold: #FFD447;
+      --gold-dark: #D19804;
+      --berry: #9D80FF;
+      --berry-dark: #6B4CD6;
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --shadow-soft: 0 10px 24px rgba(30, 130, 201, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Hiragino Maru Gothic ProN", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", ui-rounded, system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 240, 168, 0.85) 0%, transparent 32%),
+        radial-gradient(circle at 86% 18%, rgba(255, 214, 232, 0.72) 0%, transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(182, 247, 206, 0.85) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      overflow: hidden;
+    }
+
+    /* Ambient Drifting Clouds & Sparkles */
+    .ambient-sky {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      filter: blur(0.4px);
+      animation: driftCloud linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .cloud.c1 { width: 110px; height: 34px; top: 9%; left: -120px; animation-duration: 38s; }
+    .cloud.c1::before { width: 46px; height: 46px; top: -22px; left: 16px; }
+    .cloud.c1::after { width: 34px; height: 34px; top: -15px; left: 52px; }
+
+    .cloud.c2 { width: 136px; height: 40px; top: 28%; left: -150px; animation-duration: 48s; animation-delay: -18s; opacity: 0.6; }
+    .cloud.c2::before { width: 54px; height: 54px; top: -26px; left: 22px; }
+    .cloud.c2::after { width: 40px; height: 40px; top: -18px; left: 68px; }
+
+    .cloud.c3 { width: 92px; height: 28px; top: 68%; left: -110px; animation-duration: 42s; animation-delay: -9s; opacity: 0.55; }
+    .cloud.c3::before { width: 38px; height: 38px; top: -18px; left: 14px; }
+    .cloud.c3::after { width: 28px; height: 28px; top: -12px; left: 44px; }
+
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 260px)); }
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(255,253,249,0.96) 0%, rgba(246,252,255,0.96) 60%, rgba(240,253,246,0.96) 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(30, 130, 201, 0.22);
+    }
+
+    @media (min-width: 560px) {
+      .app-shell {
+        height: min(94dvh, 880px);
+        margin-top: max(12px, calc((100dvh - min(94dvh, 880px)) / 2));
+        border-radius: 38px;
+        border: 7px solid #FFFFFF;
+      }
+    }
+
+    /* Top Floating Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 3px solid #E4F0FA;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FFD447, #FF7BAC);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 3px 0 #D64B82;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      height: 35px;
+      min-width: 35px;
+      padding: 0 8px;
+      border-radius: 12px;
+      border: 2px solid #D9E6F2;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #CBD5E1;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .pill-btn:active { transform: translateY(3px); box-shadow: 0 0 0 #CBD5E1; }
+    .pill-btn.on {
+      background: #E0F2FE;
+      border-color: var(--sky);
+      color: #0369A1;
+      box-shadow: 0 3px 0 var(--sky-dark);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94A3B8;
+      display: inline-block;
+    }
+    .status-dot.online { background: #22C55E; box-shadow: 0 0 6px #22C55E; }
+    .status-dot.err { background: #EF4444; }
+
+    /* Main Scroll Area */
+    .main-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px 24px;
+    }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 3px solid #E4F0FA;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .dock-tab {
+      border: none;
+      background: transparent;
+      border-radius: 16px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .dock-tab .d-ico { font-size: 20px; line-height: 1; transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1); }
+    .dock-tab.active {
+      background: #E0F2FE;
+      color: var(--sky-dark);
+    }
+    .dock-tab.active .d-ico { transform: scale(1.16) translateY(-1px); }
+
+    /* 3D Tactile Buttons */
+    .btn-3d {
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      border-radius: 22px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 16px;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.14);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .btn-3d:active { transform: translateY(4px); }
+
+    .btn-sky { background: linear-gradient(180deg, #6CC7FF, #33A3F2); box-shadow: 0 5px 0 var(--sky-dark); }
+    .btn-sky:active { box-shadow: 0 1px 0 var(--sky-dark); }
+
+    .btn-coral { background: linear-gradient(180deg, #FF99C1, #F25C95); box-shadow: 0 5px 0 var(--coral-dark); }
+    .btn-coral:active { box-shadow: 0 1px 0 var(--coral-dark); }
+
+    .btn-mint { background: linear-gradient(180deg, #6BE6AA, #2EC47E); box-shadow: 0 5px 0 var(--mint-dark); }
+    .btn-mint:active { box-shadow: 0 1px 0 var(--mint-dark); }
+
+    .btn-gold { background: linear-gradient(180deg, #FFE475, #FBC626); color: #6B3D00; text-shadow: none; box-shadow: 0 5px 0 var(--gold-dark); }
+    .btn-gold:active { box-shadow: 0 1px 0 var(--gold-dark); }
+
+    .btn-white { background: #FFFFFF; color: var(--ink); text-shadow: none; border: 2px solid #CBD5E1; box-shadow: 0 4px 0 #CBD5E1; }
+    .btn-white:active { box-shadow: 0 1px 0 #CBD5E1; transform: translateY(3px); }
+
+    .btn-big {
+      width: 100%;
+      padding: 15px 18px;
+      font-size: 19px;
+      border-radius: 26px;
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      position: relative;
+      background: linear-gradient(135deg, #66C6FF 0%, #99DEFF 52%, #C9F7DE 100%);
+      border-radius: var(--radius-xl);
+      border: 4px solid #FFFFFF;
+      box-shadow: var(--shadow-soft);
+      padding: 14px 14px 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .hero-trio {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .mascot-bob { animation: bobFloat 2.8s ease-in-out infinite; }
+    .mascot-bob.d2 { animation-delay: -0.9s; }
+    .mascot-bob.d3 { animation-delay: -1.8s; }
+    @keyframes bobFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 18px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 rgba(30,130,201,0.12);
+    }
+    .hero-pill .hp-num { font-size: 20px; font-weight: 900; line-height: 1.05; }
+    .hero-pill .hp-lbl { font-size: 11px; font-weight: 800; color: var(--muted); }
+
+    /* Version Cards */
+    .ver-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ver-card {
+      position: relative;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 15px 10px 12px;
+      border: 3px solid #DCE8F4;
+      box-shadow: 0 5px 0 #CBD5E1;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .ver-card:active { transform: translateY(4px); box-shadow: 0 1px 0 #CBD5E1; }
+
+    .ver-card.selected.v1 {
+      background: linear-gradient(180deg, #FFF0F6, #FFFFFF);
+      border-color: var(--coral);
+      box-shadow: 0 5px 0 var(--coral-dark);
+    }
+    .ver-card.selected.v2 {
+      background: linear-gradient(180deg, #ECFDF5, #FFFFFF);
+      border-color: var(--mint);
+      box-shadow: 0 5px 0 var(--mint-dark);
+    }
+
+    .ver-badge {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #FFFFFF;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    }
+    .ver-badge.glow {
+      background: linear-gradient(90deg, #F59E0B, #EC4899);
+      animation: shimmerBadge 1.4s ease-in-out infinite;
+    }
+    @keyframes shimmerBadge {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.06); }
+    }
+
+    .ver-title { font-size: 15px; font-weight: 900; }
+    .ver-sub { font-size: 11px; font-weight: 700; color: var(--muted); margin: 2px 0 6px; }
+    .ver-mini-stars { display: flex; justify-content: center; gap: 3px; font-size: 15px; margin-bottom: 4px; }
+    .ver-count { font-size: 12px; font-weight: 900; color: #92400E; }
+
+    /* Mission List Cards */
+    .mission-list { display: flex; flex-direction: column; gap: 10px; }
+    .mission-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 11px 12px;
+      border: 3px solid var(--line);
+      box-shadow: 0 5px 0 #DCE7F2, var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.08s;
+    }
+    .mission-card:active { transform: translateY(4px); box-shadow: 0 1px 0 #DCE7F2; }
+    .mission-card.done {
+      background: linear-gradient(180deg, #F0FDF4, #FFFFFF);
+      border-color: #86EFAC;
+      box-shadow: 0 5px 0 #4ADE80;
+    }
+
+    .mission-ava {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mission-info { flex: 1; min-width: 0; }
+    .mission-title { font-size: 16px; font-weight: 900; margin: 0; }
+    .mission-var {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #E0F2FE;
+      color: #0369A1;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #334155;
+    }
+    .chip.pos { background: #FEF3C7; color: #92400E; }
+    .chip.lr { background: #FCE7F3; color: #9D174D; }
+
+    .mission-star { text-align: center; flex-shrink: 0; min-width: 44px; }
+
+    /* Game View & Animated Demo Stage */
+    .game-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .game-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      border: 3px solid var(--line);
+      box-shadow: var(--shadow-soft);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .demo-box {
+      width: 100%;
+      background: linear-gradient(180deg, #F0F9FF, #FFFFFF);
+      border: 3px solid #BAE6FD;
+      border-radius: 22px;
+      padding: 10px;
+    }
+    .demo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .demo-badge {
+      font-size: 12px;
+      font-weight: 900;
+      color: #0369A1;
+      background: #E0F2FE;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .demo-ctrls { display: flex; gap: 4px; flex-wrap: wrap; }
+    .d-btn {
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .d-btn.active {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+
+    .demo-stage {
+      width: 100%;
+      height: 158px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #DFF4FF 0%, #F0FDF4 72%, #FEF3C7 100%);
+      border: 2px solid #BAE6FD;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .demo-stage svg { width: 100%; height: 100%; }
+    .demo-stage.paused * { animation-play-state: paused !important; }
+    .demo-stage[data-speed="slow"] * { animation-duration: 5.2s !important; }
+
+    .side-pill {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid var(--sky);
+      color: #0369A1;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      z-index: 4;
+    }
+
+    .freeze-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(239, 68, 68, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .freeze-sign {
+      background: #FEE2E2;
+      border: 4px solid #EF4444;
+      color: #B91C1C;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(239,68,68,0.3);
+      animation: popIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .steps-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .step-tile {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 5px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      transition: transform 0.2s, background 0.2s, border-color 0.2s;
+    }
+    .step-tile .s-num {
+      display: inline-block;
+      width: 17px;
+      height: 17px;
+      line-height: 17px;
+      border-radius: 50%;
+      background: #CBD5E1;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 900;
+      margin-right: 2px;
+    }
+    .step-tile.lit {
+      background: #FEF9C3;
+      border-color: #FACC15;
+      color: #854D0E;
+      transform: translateY(-2px);
+      box-shadow: 0 3px 0 #FDE047;
+    }
+    .step-tile.lit .s-num { background: #F59E0B; }
+
+    /* Info Grid & Parent Tip */
+    .info-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .info-card {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .info-card strong { display: block; font-size: 10px; color: var(--muted); }
+
+    .parent-tip {
+      width: 100%;
+      background: #FFF7ED;
+      border: 2px solid #FDBA74;
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #9A3412;
+      line-height: 1.45;
+    }
+
+    /* Timer */
+    .phase-pill {
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+      background: #E2E8F0;
+      color: var(--ink);
+      text-align: center;
+    }
+    .phase-pill.left { background: #DBEAFE; color: #1D4ED8; }
+    .phase-pill.right { background: #FCE7F3; color: #BE185D; }
+    .phase-pill.rest { background: #FEF9C3; color: #854D0E; }
+    .phase-pill.go { background: #DCFCE7; color: #15803D; }
+    .phase-pill.freeze { background: #FEE2E2; color: #B91C1C; }
+
+    .ring-wrap {
+      position: relative;
+      width: 122px;
+      height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-num {
+      position: absolute;
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .ctrl-row {
+      display: flex;
+      gap: 7px;
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Sticker Book View */
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin: 10px 0 14px;
+    }
+    .sticker-card {
+      background: #FFFFFF;
+      border: 3px solid #E2E8F0;
+      border-radius: 20px;
+      padding: 10px 6px;
+      text-align: center;
+      opacity: 0.55;
+      filter: grayscale(0.9);
+    }
+    .sticker-card.unlocked {
+      opacity: 1;
+      filter: none;
+      background: linear-gradient(180deg, #FFFBEB, #FFFFFF);
+      border-color: #FDE047;
+      box-shadow: 0 4px 0 #FACC15;
+    }
+    .sticker-card .sk-ico { font-size: 32px; line-height: 1.1; }
+    .sticker-card .sk-title { font-size: 12px; font-weight: 900; margin-top: 4px; }
+    .sticker-card .sk-sub { font-size: 10px; font-weight: 800; color: var(--muted); }
+
+    .log-card {
+      background: #FFFFFF;
+      border: 3px solid var(--line);
+      border-radius: 22px;
+      padding: 12px 14px;
+    }
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 2px dashed #F1F5F9;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .log-row:last-child { border-bottom: none; }
+
+    /* Form Controls */
+    .field-lbl { display: block; font-size: 12px; font-weight: 900; color: var(--muted); margin: 10px 0 4px; }
+    .field-inp {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid #CBD5E1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #FFFFFF;
+    }
+
+    details.gas-box {
+      margin-top: 10px;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    details.gas-box summary {
+      font-size: 12px;
+      font-weight: 900;
+      color: #0369A1;
+      cursor: pointer;
+    }
+
+    /* Keyframes */
+    @keyframes crawlMove { 0%,15%{transform:translateX(0)} 55%,75%{transform:translateX(28px)} 100%{transform:translateX(0)} }
+    @keyframes bounceY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes peekPop { 0%,25%,100%{opacity:0.15;transform:translateY(8px) scale(0.8)} 50%,75%{opacity:1;transform:translateY(-3px) scale(1.1)} }
+    @keyframes tiptoeHop { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+    @keyframes freezeShow { 0%,40%{opacity:0;transform:scale(0.7)} 50%,82%{opacity:1;transform:scale(1.05)} 100%{opacity:0;transform:scale(0.7)} }
+    @keyframes gentleTilt { 0%,100%{transform:rotate(0)} 30%{transform:rotate(-2.5deg)} 70%{transform:rotate(2.5deg)} }
+    @keyframes glideCloud { 0%,100%{transform:translateX(-14px)} 50%{transform:translateX(14px)} }
+    @keyframes pullLeft { 0%,15%{transform:translateX(0)} 55%,80%{transform:translateX(-42px)} 100%{transform:translateX(0)} }
+    @keyframes arcMove { 0%,15%{transform:translate(0,0)} 45%{transform:translate(42px,-42px)} 75%{transform:translate(84px,-4px)} 100%{transform:translate(84px,0)} }
+    @keyframes toeFanL { 0%,20%,100%{transform:rotate(0)} 50%,75%{transform:rotate(-16deg)} }
+    @keyframes toeFanR { 0%,20%,100%{transform:rotate(0)} 50%,75%{transform:rotate(16deg)} }
+    @keyframes rollX { 0%,100%{transform:translateX(-18px)} 50%{transform:translateX(18px)} }
+    @keyframes bubbleUp { 0%{transform:translateY(10px);opacity:0} 40%{opacity:1} 100%{transform:translateY(-28px);opacity:0} }
+    @keyframes pulseBtn { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+    @keyframes popIn { 0%{transform:scale(0.6);opacity:0} 100%{transform:scale(1);opacity:1} }
+
+    .a-crawl { animation: crawlMove 2.8s ease-in-out infinite; }
+    .a-bounce { animation: bounceY 1.5s ease-in-out infinite; }
+    .a-peek { animation: peekPop 2.8s ease-in-out infinite; }
+    .a-tiptoe { animation: tiptoeHop 0.9s ease-in-out infinite; }
+    .a-freeze { animation: freezeShow 2.8s ease-in-out infinite; }
+    .a-tilt { animation: gentleTilt 2.6s ease-in-out infinite; transform-origin: 140px 118px; }
+    .a-glide { animation: glideCloud 3.2s ease-in-out infinite; }
+    .a-pull { animation: pullLeft 2.8s ease-in-out infinite; }
+    .a-arc { animation: arcMove 2.8s ease-in-out infinite; }
+    .a-fan-l { animation: toeFanL 2.8s ease-in-out infinite; transform-origin: 96px 86px; }
+    .a-fan-r { animation: toeFanR 2.8s ease-in-out infinite; transform-origin: 184px 86px; }
+    .a-roll { animation: rollX 2.6s ease-in-out infinite; }
+    .a-bub { animation: bubbleUp 2.2s ease-in-out infinite; }
+    .pulse-cta { animation: pulseBtn 0.95s ease-in-out infinite; }
+
+    /* Modal & Confetti */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      max-height: 88%;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 30px;
+      padding: 20px;
+      border: 5px solid #FFE475;
+      box-shadow: 0 22px 48px rgba(0,0,0,0.28);
+      animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 180;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .error-banner {
+      background: #FEE2E2;
+      border: 3px solid #F87171;
+      color: #991B1B;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="ambient-sky" aria-hidden="true">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+
+  <div class="app-shell">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Floating Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">🐾</div>
+        <div>
+          <div class="brand-title">小腳丫出任務！</div>
+          <div class="brand-sub">足弓救援隊</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn on" id="btn-bgm" title="背景音樂">🎵</button>
+        <button class="pill-btn on" id="btn-sfx" title="音效">🔊</button>
+        <button class="pill-btn on" id="btn-voice" title="語音導覽">🗣️</button>
+        <button class="pill-btn" id="btn-sync-top" title="家人雲端同步">
+          <span class="status-dot" id="sync-dot"></span>
+          <span>同步</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View -->
+    <main class="main-area" id="main-area">
+      <div style="text-align:center;padding:40px 16px;font-weight:900;color:#60758E;">
+        <div style="font-size:38px;margin-bottom:8px;">🐾</div>
+        小腳丫出任務載入中…
+      </div>
+    </main>
+
+    <!-- Bottom Pill Dock -->
+    <nav class="bottom-dock" id="bottom-dock">
+      <button class="dock-tab active" data-tab="home">
+        <span class="d-ico">🏡</span>
+        <span>首頁任務</span>
+      </button>
+      <button class="dock-tab" data-tab="stickers">
+        <span class="d-ico">🏅</span>
+        <span>成就貼紙本</span>
+      </button>
+      <button class="dock-tab" data-tab="sync">
+        <span class="d-ico">☁️</span>
+        <span>家人同步</span>
+      </button>
+    </nav>
+
+    <div id="modal-root" class="hidden"></div>
+    <div id="toast-root" class="hidden"></div>
+
+    <!-- Safe Hidden HTML Storage for Google Apps Script (Code.gs) -->
+    <div class="hidden" aria-hidden="true">
+      <textarea id="gas-code-area" readonly>/**
+ * 小腳丫出任務！足弓救援隊 — Google Apps Script 後端 (Code.gs)
+ * 會自動建立兩個工作表：
+ *   1. 狀態：存放最新 JSON 快照 (依家庭代號 room 區分)
+ *   2. 紀錄：存放每次完成關卡／輪次的 readable 紀錄列
+ */
+function ensureSheets_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sState = ss.getSheetByName('狀態');
+  if (!sState) {
+    sState = ss.insertSheet('狀態');
+    sState.appendRow(['家庭代號', '更新時間', '狀態JSON']);
+  }
+  var sLog = ss.getSheetByName('紀錄');
+  if (!sLog) {
+    sLog = ss.insertSheet('紀錄');
+    sLog.appendRow(['時間', '家庭代號', '動作類型', '版本', '關卡', '本月完成次數', '總星星數']);
+  }
+  return { sState: sState, sLog: sLog };
+}
+
+function doGet(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var room = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.room) ? String(e.parameter.room) : 'family';
+    var sheets = ensureSheets_();
+    var rows = sheets.sState.getDataRange().getValues();
+    for (var i = 1; i &lt; rows.length; i++) {
+      if (String(rows[i][0]) === room) {
+        var dataObj = JSON.parse(rows[i][2] || '{}');
+        return ContentService
+          .createTextOutput(JSON.stringify({ ok: true, room: room, data: dataObj }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, room: room, data: null }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var body = JSON.parse((e &amp;&amp; e.postData &amp;&amp; e.postData.contents) ? e.postData.contents : '{}');
+    var room = String(body.room || 'family');
+    var data = body.data || {};
+    var logEvent = body.logEvent || null;
+    var sheets = ensureSheets_();
+    var nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss');
+
+    var rows = sheets.sState.getDataRange().getValues();
+    var found = -1;
+    for (var i = 1; i &lt; rows.length; i++) {
+      if (String(rows[i][0]) === room) { found = i + 1; break; }
+    }
+    if (found &gt; 0) {
+      sheets.sState.getRange(found, 2).setValue(nowStr);
+      sheets.sState.getRange(found, 3).setValue(JSON.stringify(data));
+    } else {
+      sheets.sState.appendRow([room, nowStr, JSON.stringify(data)]);
+    }
+
+    if (logEvent) {
+      sheets.sLog.appendRow([
+        nowStr,
+        room,
+        logEvent.type || '更新',
+        logEvent.version || '',
+        logEvent.mission || '',
+        logEvent.monthCycles || 0,
+        logEvent.totalStars || 0
+      ]);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, updatedAt: nowStr }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</textarea>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "little_foot_storybook_v3";
+      var memStore = null;
+
+      var MILESTONES = [
+        { need: 1, icon: "🌸", title: "花朵小芽芽", sub: "完成第 1 輪" },
+        { need: 2, icon: "🦋", title: "粉翼小精靈", sub: "完成第 2 輪" },
+        { need: 3, icon: "✈️", title: "天空小飛官", sub: "完成第 3 輪" },
+        { need: 5, icon: "🌈", title: "彩虹足弓王", sub: "完成第 5 輪" },
+        { need: 8, icon: "👑", title: "閃亮小冠軍", sub: "完成第 8 輪" },
+        { need: 10, icon: "🏆", title: "終極救援隊長", sub: "完成第 10 輪" }
+      ];
+
+      var MISSIONS = [
+        {
+          id: "m1",
+          name: "毛毛蟲爬爬",
+          host: "yuchi",
+          hostName: "羽翅",
+          v1: {
+            sub: "經典前進",
+            posture: "坐姿（較穩）或站姿扶牆",
+            props: "赤腳、平地或薄止滑墊",
+            footMode: "both",
+            footText: "雙腳同步前進",
+            repsText: "5～8 下／趟 × 2 趟",
+            tip: "羽翅說：腳底拱起像小橋，慢慢往前爬！",
+            steps: ["腳踩平止滑墊", "足弓拱起像小橋", "往前滑一步爬"],
+            okTip: "正確重點：大拇趾球與腳跟都貼地，腳心向上拱起。",
+            warnTip: "安全提醒：赤腳不穿襪避免滑倒，膝蓋保持穩定。",
+            phases: [
+              { label: "第 1 趟前進", sec: 25, cls: "go", speak: "羽翅說：第一趟毛毛蟲爬爬開始！" },
+              { label: "休息 5 秒", sec: 5, cls: "rest", speak: "休息五秒鐘，喝口氣！" },
+              { label: "第 2 趟前進", sec: 25, cls: "go", speak: "第二趟前進，加油喔！" }
+            ]
+          },
+          v2: {
+            sub: "原地拱足弓",
+            posture: "坐姿（膝蓋約 90°）",
+            props: "免道具",
+            footMode: "split",
+            footText: "左右腳分開",
+            repsText: "各 8 次（每次撐 3 秒）",
+            tip: "原地把足弓拱起像搬起小花朵，再慢慢放平！",
+            steps: ["腳跟腳尖貼地", "足心拱起撐 3 秒", "慢慢放平放鬆"],
+            okTip: "正確重點：想像小精靈從腳底小橋下面穿過去。",
+            warnTip: "安全提醒：腳趾頭不要用力捲起來抓地板。",
+            phases: [
+              { label: "左腳拱足弓", sec: 24, cls: "left", speak: "左腳先開始，拱起三秒放平，做八次！" },
+              { label: "換腳休息", sec: 4, cls: "rest", speak: "休息四秒，準備換右腳！" },
+              { label: "右腳拱足弓", sec: 24, cls: "right", speak: "換右腳囉！加油！" }
+            ]
+          }
+        },
+        {
+          id: "m2",
+          name: "小精靈避地雷",
+          host: "skye",
+          hostName: "天天",
+          v1: {
+            sub: "S 型閃避",
+            posture: "站姿移動",
+            props: "紙牌／色紙／小抱枕 5～8 個（注意止滑）",
+            footMode: "both",
+            footText: "雙腳同時墊腳尖",
+            repsText: "20～30 秒 × 2 趟",
+            tip: "天天說：墊起腳尖像小精靈一樣閃開地雷！",
+            steps: ["腳跟抬高高", "S 型繞開地雷", "抵達終點星星"],
+            okTip: "正確重點：腳跟離地、身體向上拉長，腳步輕盈。",
+            warnTip: "安全提醒：確認地上紙牌與抱枕止滑，慢慢走不奔跑。",
+            phases: [
+              { label: "第 1 趟閃避", sec: 25, cls: "go", speak: "天天說：墊起腳尖，小心閃開地雷！" },
+              { label: "休息 5 秒", sec: 5, cls: "rest", speak: "好棒！休息五秒鐘！" },
+              { label: "第 2 趟閃避", sec: 25, cls: "go", speak: "第二趟，腳跟抬高高喔！" }
+            ]
+          },
+          v2: {
+            sub: "定格凍結",
+            posture: "站姿移動＋定格",
+            props: "紙牌／色紙／小抱枕 5～8 個",
+            footMode: "both",
+            footText: "雙腳同時墊腳尖",
+            repsText: "定格 4 秒 × 5 組",
+            tip: "聽到「停住！凍結！」立刻墊腳尖定格不動！",
+            steps: ["墊腳尖輕輕走", "紅燈停住凍結", "定格倒數 4 秒"],
+            okTip: "正確重點：凍結時腳跟盡量不掉下來，腳踝穩住。",
+            warnTip: "安全提醒：微晃時可張開雙手幫忙保持平衡。",
+            phases: [
+              { label: "第 1 組・走走走！", sec: 4, cls: "go", speak: "預備，墊腳尖出發！" },
+              { label: "第 1 組・停住！凍結！", sec: 4, cls: "freeze", freeze: true, speak: "停住！凍結！" },
+              { label: "第 2 組・走走走！", sec: 4, cls: "go", speak: "繼續走！" },
+              { label: "第 2 組・停住！凍結！", sec: 4, cls: "freeze", freeze: true, speak: "停住！凍結！" },
+              { label: "第 3 組・走走走！", sec: 4, cls: "go", speak: "繼續走！" },
+              { label: "第 3 組・停住！凍結！", sec: 4, cls: "freeze", freeze: true, speak: "停住！凍結！" },
+              { label: "第 4 組・走走走！", sec: 4, cls: "go", speak: "繼續走！" },
+              { label: "第 4 組・停住！凍結！", sec: 4, cls: "freeze", freeze: true, speak: "停住！凍結！" },
+              { label: "第 5 組・走走走！", sec: 4, cls: "go", speak: "最後一組，繼續走！" },
+              { label: "第 5 組・停住！凍結！", sec: 4, cls: "freeze", freeze: true, speak: "停住！凍結！" }
+            ]
+          }
+        },
+        {
+          id: "m3",
+          name: "狗狗站起來",
+          host: "skye",
+          hostName: "天天",
+          v1: {
+            sub: "哨站起立",
+            posture: "站姿單腳",
+            props: "免道具（初期可輕扶椅背）",
+            footMode: "split",
+            footText: "必須分左右腳",
+            repsText: "各 12 秒 × 2 回合",
+            tip: "一腳穩穩踩地、另一腳抬高像小狗敬禮！",
+            steps: ["腳掌三點踩穩", "另一腳彎膝抬高", "穩穩撐住倒數"],
+            okTip: "正確重點：大拇趾球、小趾外側與腳跟三點貼地踩穩。",
+            warnTip: "安全提醒：初期可以輕扶椅背，避免身體歪一邊。",
+            phases: [
+              { label: "左腳｜第 1/2 回合", sec: 12, cls: "left", speak: "左腳站穩，敬禮！" },
+              { label: "休息 3 秒", sec: 3, cls: "rest", speak: "換右腳！" },
+              { label: "右腳｜第 1/2 回合", sec: 12, cls: "right", speak: "右腳站穩！" },
+              { label: "休息 4 秒", sec: 4, cls: "rest", speak: "準備第二回合！" },
+              { label: "左腳｜第 2/2 回合", sec: 12, cls: "left", speak: "第二回合，左腳站！" },
+              { label: "休息 3 秒", sec: 3, cls: "rest", speak: "換右腳！" },
+              { label: "右腳｜第 2/2 回合", sec: 12, cls: "right", speak: "最後一次，右腳站穩！" }
+            ]
+          },
+          v2: {
+            sub: "高空觀察",
+            posture: "站姿單腳進階",
+            props: "折疊毛巾或軟巧拼（可選）",
+            footMode: "split",
+            footText: "必須分左右腳",
+            repsText: "各 15 秒 × 2 回合",
+            tip: "踩在軟墊上單腳站穩，抬頭看雲朵與小飛船！",
+            steps: ["踩上折疊軟墊", "抬起一隻腳站好", "抬頭揮手找飛船"],
+            okTip: "正確重點：腳踝微晃沒關係，小肌肉正在變強壯！",
+            warnTip: "安全提醒：周圍保持淨空，大人可在旁輕輕看顧。",
+            phases: [
+              { label: "左腳｜第 1/2 回合", sec: 15, cls: "left", speak: "高空觀察！左腳站穩找飛船！" },
+              { label: "休息 3 秒", sec: 3, cls: "rest", speak: "換右腳！" },
+              { label: "右腳｜第 1/2 回合", sec: 15, cls: "right", speak: "右腳站穩找雲朵！" },
+              { label: "休息 4 秒", sec: 4, cls: "rest", speak: "準備第二回合！" },
+              { label: "左腳｜第 2/2 回合", sec: 15, cls: "left", speak: "第二回合，左腳站！" },
+              { label: "休息 3 秒", sec: 3, cls: "rest", speak: "換右腳！" },
+              { label: "右腳｜第 2/2 回合", sec: 15, cls: "right", speak: "最後一次，右腳加油！" }
+            ]
+          }
+        },
+        {
+          id: "m4",
+          name: "腳趾抓毛巾",
+          host: "bluey",
+          hostName: "Bluey",
+          v1: {
+            sub: "救援捲捲樂",
+            posture: "坐姿（雙腳平踩）",
+            props: "長毛巾＋小玩偶／卡片 1 個",
+            footMode: "split",
+            footText: "左右腳分開",
+            repsText: "左、右腳各拉 1 趟",
+            tip: "Bluey 說：腳趾抓皺毛巾，把小玩偶救回來！",
+            steps: ["腳趾張開踩毛巾", "彎曲抓緊拉皺", "把玩偶拉到腳邊"],
+            okTip: "正確重點：腳跟貼地固定，只用腳趾頭往回抓。",
+            warnTip: "安全提醒：坐穩椅子，不要整隻腳抬起來甩。",
+            phases: [
+              { label: "左腳抓毛巾", sec: 25, cls: "left", speak: "Bluey 說：左腳抓毛巾，救回玩偶！" },
+              { label: "休息 4 秒", sec: 4, cls: "rest", speak: "休息四秒，換右腳！" },
+              { label: "右腳抓毛巾", sec: 25, cls: "right", speak: "換右腳用力抓回來！" }
+            ]
+          },
+          v2: {
+            sub: "尋寶分類賽",
+            posture: "坐姿",
+            props: "軟球／捲襪／大積木 6 個＋籃子",
+            footMode: "split",
+            footText: "左右腳分開",
+            repsText: "左、右腳各夾 3 個",
+            tip: "用腳趾夾起 3 個小物放進籃子，左右輪流賽！",
+            steps: ["腳趾夾緊小物", "抬高移到籃子上", "張開腳趾放進去"],
+            okTip: "正確重點：慢慢夾穩不急著丟，練習抓放控制力。",
+            warnTip: "安全提醒：左右腳平均各夾 3 個喔。",
+            phases: [
+              { label: "左腳夾 3 個寶物", sec: 30, cls: "left", speak: "左腳開始，夾三個寶物進籃子！" },
+              { label: "休息 4 秒", sec: 4, cls: "rest", speak: "休息四秒，換右腳！" },
+              { label: "右腳夾 3 個寶物", sec: 30, cls: "right", speak: "換右腳夾三個寶物進籃子！" }
+            ]
+          }
+        },
+        {
+          id: "m5",
+          name: "舒緩放鬆關",
+          host: "both",
+          hostName: "羽翅 & Bluey",
+          v1: {
+            sub: "花瓣大開花",
+            posture: "坐姿",
+            props: "免道具",
+            footMode: "both",
+            footText: "雙腳同時",
+            repsText: "張開 4 秒再放鬆 × 7 次",
+            tip: "腳趾像花瓣一樣扇形張開，再輕鬆收合！",
+            steps: ["五根腳趾先靠攏", "像花瓣用力撐開", "輕鬆收合深呼吸"],
+            okTip: "正確重點：平衡抓毛巾的蜷縮感，感覺腳趾縫打開。",
+            warnTip: "安全提醒：慢慢來，覺得酸酸的就先輕輕放鬆。",
+            phases: [
+              { label: "花瓣大開花・7 次練習", sec: 28, cls: "go", speak: "腳趾頭張開四秒，放鬆，一起做七次！" }
+            ]
+          },
+          v2: {
+            sub: "滾滾泡泡 Spa",
+            posture: "坐姿（想站姿需扶牆）",
+            props: "軟球、網球或捲成圓筒的毛巾",
+            footMode: "split",
+            footText: "左右腳必須分開",
+            repsText: "各滾動 25 秒",
+            tip: "腳底踩著軟球前後滾動，冒出舒服的閃亮泡泡！",
+            steps: ["腳底輕踩軟球", "前後滾動放鬆", "左右腳換腳做"],
+            okTip: "正確重點：力道以「舒服、不痛」為主，慢慢深呼吸。",
+            warnTip: "安全提醒：坐姿滾球最安全，可用捲緊的毛巾代替。",
+            phases: [
+              { label: "左腳滾滾放鬆", sec: 25, cls: "left", speak: "左腳輕輕踩球滾一滾，好舒服！" },
+              { label: "休息 4 秒", sec: 4, cls: "rest", speak: "換右腳放鬆囉！" },
+              { label: "右腳滾滾放鬆", sec: 25, cls: "right", speak: "換右腳踩球滾一滾！" }
+            ]
+          }
+        }
+      ];
+
+      function monthKey() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      }
+
+      function nowLabel() {
+        var d = new Date();
+        return (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+
+      function defaultState() {
+        return {
+          monthKey: monthKey(),
+          monthCycles: 0,
+          totalCycles: 0,
+          totalStars: 0,
+          v1Stars: [],
+          v2Stars: [],
+          recommendedVer: 1,
+          history: [],
+          apiUrl: "",
+          room: "family",
+          updatedAt: 0,
+          lastSyncText: "本機模式",
+          syncState: "local", // 'local' | 'online' | 'err'
+          settings: { bgm: true, sfx: true, voice: true }
+        };
+      }
+
+      function loadState() {
+        var def = defaultState();
+        var raw = null;
+        try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (e) { raw = memStore; }
+        if (!raw) return def;
+        try {
+          var p = JSON.parse(raw);
+          var st = Object.assign({}, def, p);
+          st.settings = Object.assign({}, def.settings, p.settings || {});
+          st.v1Stars = Array.isArray(p.v1Stars) ? p.v1Stars : [];
+          st.v2Stars = Array.isArray(p.v2Stars) ? p.v2Stars : [];
+          st.history = Array.isArray(p.history) ? p.history : [];
+          var mk = monthKey();
+          if (st.monthKey !== mk) {
+            st.monthKey = mk;
+            st.monthCycles = 0;
+          }
+          return st;
+        } catch (err) {
+          return def;
+        }
+      }
+
+      function saveState(skipCloud, logEvent) {
+        state.updatedAt = Date.now();
+        var str = JSON.stringify(state);
+        memStore = str;
+        try { window.localStorage.setItem(STORAGE_KEY, str); } catch (e) {}
+        updateHeader();
+        if (!skipCloud && state.apiUrl) {
+          pushCloud(logEvent || null);
+        }
+      }
+
+      var state = loadState();
+      var currentTab = "home";
+      var selectedVer = state.recommendedVer === 2 ? 2 : 1;
+      var activeMissionId = null;
+      var timerInt = null;
+      var demoStepInt = null;
+      var bgmInt = null;
+      var audioCtx = null;
+
+      /* ---------- Check URL Query Params (?api=...&room=...) ---------- */
+      function checkUrlParams() {
+        try {
+          var qs = new URLSearchParams(window.location.search);
+          var api = qs.get("api");
+          var room = qs.get("room");
+          if (api) {
+            state.apiUrl = api.trim();
+            if (room) state.room = room.trim();
+            saveState(true, null);
+            pullCloud(true);
+          }
+        } catch (e) {}
+      }
+
+      /* ---------- Cloud Sync (CORS-safe text/plain POST + GET) ---------- */
+      function pushCloud(logEvent) {
+        if (!state.apiUrl) return;
+        state.lastSyncText = "上傳同步中…";
+        updateHeader();
+        try {
+          fetch(state.apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ room: state.room || "family", data: state, logEvent: logEvent })
+          })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.ok) {
+              state.syncState = "online";
+              state.lastSyncText = "雲端已連線 (" + nowLabel() + ")";
+            } else {
+              state.syncState = "err";
+              state.lastSyncText = "同步異常（已存本機）";
+            }
+            updateHeader();
+          })
+          .catch(function () {
+            state.syncState = "err";
+            state.lastSyncText = "離線／網址錯誤（已存本機）";
+            updateHeader();
+          });
+        } catch (e) {
+          state.syncState = "err";
+          state.lastSyncText = "連線失敗";
+          updateHeader();
+        }
+      }
+
+      function pullCloud(silent, cb) {
+        if (!state.apiUrl) { if (cb) cb(false); return; }
+        try {
+          var sep = state.apiUrl.indexOf("?") !== -1 ? "&" : "?";
+          var url = state.apiUrl + sep + "action=get&room=" + encodeURIComponent(state.room || "family");
+          fetch(url)
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (res && res.ok && res.data) {
+                var keepApi = state.apiUrl;
+                var keepRoom = state.room;
+                var keepSet = state.settings;
+                state = Object.assign(defaultState(), res.data);
+                state.apiUrl = keepApi;
+                state.room = keepRoom;
+                state.settings = Object.assign({}, keepSet, res.data.settings || {});
+                state.syncState = "online";
+                state.lastSyncText = "雲端已同步 (" + nowLabel() + ")";
+                saveState(true, null);
+                if (!silent) showToast("已讀取雲端最新進度 ✓");
+                render();
+                if (cb) cb(true);
+              } else {
+                state.syncState = "online";
+                state.lastSyncText = "雲端已連線（尚無資料）";
+                updateHeader();
+                if (!silent) showToast("雲端目前尚無紀錄");
+                if (cb) cb(false);
+              }
+            })
+            .catch(function () {
+              state.syncState = "err";
+              state.lastSyncText = "讀取失敗";
+              updateHeader();
+              if (!silent) showToast("無法連線至 Google 試算表");
+              if (cb) cb(false);
+            });
+        } catch (e) {
+          if (cb) cb(false);
+        }
+      }
+
+      /* ---------- Original Chibi SVG Mascots (Unique IDs) ---------- */
+      function mascotSvg(kind, size) {
+        var s = size || 56;
+        if (kind === "yuchi") {
+          return '<svg viewBox="0 0 88 88" width="' + s + '" height="' + s + '">' +
+            '<ellipse cx="22" cy="48" rx="16" ry="9" fill="#FFC2DA" stroke="#FFFFFF" stroke-width="2" transform="rotate(-24 22 48)"/>' +
+            '<ellipse cx="66" cy="48" rx="16" ry="9" fill="#FFC2DA" stroke="#FFFFFF" stroke-width="2" transform="rotate(24 66 48)"/>' +
+            '<path d="M44 24 C44 10 58 8 60 18 C54 23 46 24 44 24 Z" fill="#4ADE80" stroke="#16A34A" stroke-width="2"/>' +
+            '<circle cx="44" cy="48" r="24" fill="#FF86B8" stroke="#FFFFFF" stroke-width="3.5"/>' +
+            '<circle cx="34" cy="44" r="4.5" fill="#1E293B"/><circle cx="54" cy="44" r="4.5" fill="#1E293B"/>' +
+            '<circle cx="32.5" cy="42.3" r="1.6" fill="#FFFFFF"/><circle cx="52.5" cy="42.3" r="1.6" fill="#FFFFFF"/>' +
+            '<ellipse cx="28" cy="52" rx="4.5" ry="2.6" fill="#FF5C9A" opacity="0.55"/>' +
+            '<ellipse cx="60" cy="52" rx="4.5" ry="2.6" fill="#FF5C9A" opacity="0.55"/>' +
+            '<path d="M37 54 Q44 60 51 54" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (kind === "skye") {
+          return '<svg viewBox="0 0 88 88" width="' + s + '" height="' + s + '">' +
+            '<ellipse cx="20" cy="50" rx="11" ry="20" fill="#E8B97B" stroke="#FFFFFF" stroke-width="2" transform="rotate(14 20 50)"/>' +
+            '<ellipse cx="68" cy="50" rx="11" ry="20" fill="#E8B97B" stroke="#FFFFFF" stroke-width="2" transform="rotate(-14 68 50)"/>' +
+            '<circle cx="44" cy="48" r="24" fill="#FDE6C4" stroke="#FFFFFF" stroke-width="3.5"/>' +
+            '<rect x="21" y="23" width="46" height="11" rx="5.5" fill="#FF5C9A"/>' +
+            '<circle cx="34" cy="28" r="9" fill="#7DD3FC" stroke="#FF5C9A" stroke-width="3"/>' +
+            '<circle cx="54" cy="28" r="9" fill="#7DD3FC" stroke="#FF5C9A" stroke-width="3"/>' +
+            '<circle cx="31" cy="25" r="2.2" fill="#FFFFFF"/><circle cx="51" cy="25" r="2.2" fill="#FFFFFF"/>' +
+            '<circle cx="35" cy="48" r="4" fill="#1E293B"/><circle cx="53" cy="48" r="4" fill="#1E293B"/>' +
+            '<circle cx="33.5" cy="46.5" r="1.4" fill="#FFFFFF"/><circle cx="51.5" cy="46.5" r="1.4" fill="#FFFFFF"/>' +
+            '<ellipse cx="44" cy="54" rx="5" ry="3.2" fill="#451A03"/>' +
+            '<path d="M38 60 Q44 65 50 60" fill="none" stroke="#451A03" stroke-width="2.4" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (kind === "bluey") {
+          return '<svg viewBox="0 0 88 88" width="' + s + '" height="' + s + '">' +
+            '<polygon points="20,34 14,10 38,24" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="2.5"/>' +
+            '<polygon points="68,34 74,10 50,24" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="2.5"/>' +
+            '<rect x="20" y="24" width="48" height="48" rx="22" fill="#60A5FA" stroke="#FFFFFF" stroke-width="3.5"/>' +
+            '<ellipse cx="34" cy="33" rx="6.5" ry="3.2" fill="#FDBA74"/>' +
+            '<ellipse cx="54" cy="33" rx="6.5" ry="3.2" fill="#FDBA74"/>' +
+            '<circle cx="35" cy="43" r="4.2" fill="#0F172A"/><circle cx="53" cy="43" r="4.2" fill="#0F172A"/>' +
+            '<circle cx="33.6" cy="41.5" r="1.4" fill="#FFFFFF"/><circle cx="51.6" cy="41.5" r="1.4" fill="#FFFFFF"/>' +
+            '<rect x="26" y="50" width="36" height="17" rx="8.5" fill="#FDBA74"/>' +
+            '<ellipse cx="44" cy="54" rx="5" ry="3.2" fill="#1E293B"/>' +
+            '<path d="M37 61 Q44 65 51 61" fill="none" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        return '<div style="display:flex;align-items:center;">' + mascotSvg("yuchi", Math.round(s * 0.62)) + mascotSvg("bluey", Math.round(s * 0.62)) + '</div>';
+      }
+
+      /* ---------- 10 Bespoke Animated SVG Demonstrations ---------- */
+      function demoSvg(mid, ver, side) {
+        var mirror = side === "right" ? ' transform="translate(280,0) scale(-1,1)"' : '';
+        if (mid === "m1" && ver === 1) {
+          return '<svg viewBox="0 0 280 142">' +
+            '<line x1="16" y1="116" x2="264" y2="116" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>' +
+            '<text x="236" y="100" font-size="24">🚩</text>' +
+            '<g class="a-crawl">' +
+              '<path d="M40 112 Q92 64 146 112 L162 112 Q160 94 134 88 Q92 78 48 96 Z" fill="#FDBA74" stroke="#C2410C" stroke-width="3"/>' +
+              '<path d="M60 112 Q94 74 130 112" fill="none" stroke="#FACC15" stroke-width="4" stroke-dasharray="6 4"/>' +
+              '<text class="a-bounce" x="98" y="62" text-anchor="middle" font-size="14" font-weight="900" fill="#EA580C">↑ 拱起爬爬</text>' +
+            '</g></svg>';
+        }
+        if (mid === "m1" && ver === 2) {
+          return '<svg viewBox="0 0 280 142">' +
+            '<line x1="16" y1="118" x2="264" y2="118" stroke="#94A3B8" stroke-width="4"/>' +
+            '<g' + mirror + '>' +
+              '<path d="M36 44 L36 96 L78 96 L78 116" fill="none" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>' +
+              '<path d="M88 114 Q142 60 198 114 L212 114 Q210 96 186 90 Q142 80 96 100 Z" fill="#FDBA74" stroke="#C2410C" stroke-width="3"/>' +
+              '<text class="a-peek" x="142" y="110" text-anchor="middle" font-size="18">🌸</text>' +
+              '<text class="a-bounce" x="142" y="50" text-anchor="middle" font-size="14" font-weight="900" fill="#EA580C">↑ 拱起 3 秒放平</text>' +
+            '</g></svg>';
+        }
+        if (mid === "m2" && ver === 1) {
+          return '<svg viewBox="0 0 280 142">' +
+            '<path d="M26 106 Q84 36 142 80 T244 48" fill="none" stroke="#0EA5E9" stroke-width="4" stroke-dasharray="7 5"/>' +
+            '<text x="72" y="98" font-size="20">💩</text>' +
+            '<text x="134" y="116" font-size="20">🃏</text>' +
+            '<text x="180" y="42" font-size="20">🛋️</text>' +
+            '<text x="240" y="44" font-size="22">⭐</text>' +
+            '<text class="a-tiptoe" x="128" y="68" font-size="26">🧚</text>' +
+            '<circle cx="228" cy="98" r="26" fill="#FFFFFF" stroke="#0284C7" stroke-width="3"/>' +
+            '<text x="228" y="92" text-anchor="middle" font-size="10" font-weight="900" fill="#E11D48">↑ 墊腳尖</text>' +
+            '<path d="M212 102 Q228 110 242 112" fill="none" stroke="#FDBA74" stroke-width="9" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (mid === "m2" && ver === 2) {
+          return '<svg viewBox="0 0 280 142">' +
+            '<line x1="16" y1="118" x2="264" y2="118" stroke="#94A3B8" stroke-width="4"/>' +
+            '<g class="a-tiptoe">' +
+              '<circle cx="102" cy="48" r="13" fill="#FDE68A" stroke="#CA8A04" stroke-width="3"/>' +
+              '<path d="M102 61 L102 90 M86 76 L118 72 M102 90 L90 112 M102 90 L114 106" stroke="#0284C7" stroke-width="6" stroke-linecap="round"/>' +
+            '</g>' +
+            '<g class="a-freeze">' +
+              '<rect x="148" y="30" width="112" height="58" rx="16" fill="#FEE2E2" stroke="#EF4444" stroke-width="3"/>' +
+              '<text x="204" y="56" text-anchor="middle" font-size="16" font-weight="900" fill="#B91C1C">🛑 停住！</text>' +
+              '<text x="204" y="76" text-anchor="middle" font-size="12" font-weight="900" fill="#DC2626">凍結 4-3-2-1</text>' +
+            '</g></svg>';
+        }
+        if (mid === "m3" && ver === 1) {
+          return '<svg viewBox="0 0 280 142">' +
+            '<line x1="16" y1="120" x2="264" y2="120" stroke="#94A3B8" stroke-width="4"/>' +
+            '<g' + mirror + '>' +
+              '<g class="a-tilt">' +
+                '<circle cx="140" cy="34" r="13" fill="#FDE6C4" stroke="#C2410C" stroke-width="3"/>' +
+                '<path d="M140 47 L140 84 M122 62 L158 58" stroke="#FB7185" stroke-width="7" stroke-linecap="round"/>' +
+                '<path d="M140 84 L140 118" stroke="#0284C7" stroke-width="8" stroke-linecap="round"/>' +
+                '<path d="M140 84 L168 88 L164 106" fill="none" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</g>' +
+              '<circle cx="128" cy="120" r="5" fill="#22C55E"/><circle cx="140" cy="120" r="5" fill="#22C55E"/><circle cx="152" cy="120" r="5" fill="#22C55E"/>' +
+              '<text x="198" y="112" font-size="11" font-weight="900" fill="#15803D">三點踩穩</text>' +
+            '</g></svg>';
+        }
+        if (mid === "m3" && ver === 2) {
+          return '<svg viewBox="0 0 280 142">' +
+            '<line x1="16" y1="122" x2="264" y2="122" stroke="#94A3B8" stroke-width="4"/>' +
+            '<g class="a-glide"><text x="196" y="34" font-size="22">☁️ 🛸</text></g>' +
+            '<g' + mirror + '>' +
+              '<rect x="108" y="110" width="64" height="12" rx="5" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>' +
+              '<g class="a-tilt">' +
+                '<circle cx="140" cy="36" r="13" fill="#FDE6C4" stroke="#C2410C" stroke-width="3"/>' +
+                '<path d="M140 49 L140 82 M140 62 L172 44 M122 66 L140 62" stroke="#FB7185" stroke-width="7" stroke-linecap="round"/>' +
+                '<path d="M140 82 L140 110" stroke="#0284C7" stroke-width="8" stroke-linecap="round"/>' +
+                '<path d="M140 82 L168 88 L164 102" fill="none" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</g>' +
+            '</g></svg>';
+        }
+        if (mid === "m4" && ver === 1) {
+          return '<svg viewBox="0 0 280 142">' +
+            '<line x1="16" y1="118" x2="264" y2="118" stroke="#94A3B8" stroke-width="4"/>' +
+            '<g' + mirror + '>' +
+              '<rect x="64" y="106" width="166" height="10" rx="5" fill="#93C5FD" stroke="#2563EB" stroke-width="2"/>' +
+              '<path d="M60 66 L60 98 Q82 106 104 106" fill="none" stroke="#FDBA74" stroke-width="18" stroke-linecap="round"/>' +
+              '<g class="a-pull">' +
+                '<text x="208" y="98" font-size="28">🧸</text>' +
+                '<text x="150" y="74" font-size="14" font-weight="900" fill="#1D4ED8">← 抓皺拉近</text>' +
+              '</g>' +
+            '</g></svg>';
+        }
+        if (mid === "m4" && ver === 2) {
+          return '<svg viewBox="0 0 280 142">' +
+            '<line x1="16" y1="118" x2="264" y2="118" stroke="#94A3B8" stroke-width="4"/>' +
+            '<g' + mirror + '>' +
+              '<text x="58" y="110" font-size="22">🧦</text>' +
+              '<circle class="a-arc" cx="96" cy="98" r="10" fill="#FB7185" stroke="#BE123C" stroke-width="2"/>' +
+              '<path d="M164 88 L176 116 L220 116 L232 88 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="3"/>' +
+              '<text x="198" y="107" text-anchor="middle" font-size="11" font-weight="900" fill="#713F12">寶物籃</text>' +
+              '<path d="M62 58 L62 94" stroke="#FDBA74" stroke-width="15" stroke-linecap="round"/>' +
+            '</g></svg>';
+        }
+        if (mid === "m5" && ver === 1) {
+          return '<svg viewBox="0 0 280 142">' +
+            '<ellipse cx="96" cy="96" rx="22" ry="24" fill="#FDBA74" stroke="#C2410C" stroke-width="2.5"/>' +
+            '<g class="a-fan-l">' +
+              '<circle cx="72" cy="66" r="6" fill="#FDBA74" stroke="#C2410C" stroke-width="2"/>' +
+              '<circle cx="84" cy="56" r="6" fill="#FDBA74" stroke="#C2410C" stroke-width="2"/>' +
+              '<circle cx="98" cy="54" r="6.5" fill="#FDBA74" stroke="#C2410C" stroke-width="2"/>' +
+            '</g>' +
+            '<ellipse cx="184" cy="96" rx="22" ry="24" fill="#FDBA74" stroke="#C2410C" stroke-width="2.5"/>' +
+            '<g class="a-fan-r">' +
+              '<circle cx="182" cy="54" r="6.5" fill="#FDBA74" stroke="#C2410C" stroke-width="2"/>' +
+              '<circle cx="196" cy="56" r="6" fill="#FDBA74" stroke="#C2410C" stroke-width="2"/>' +
+              '<circle cx="208" cy="66" r="6" fill="#FDBA74" stroke="#C2410C" stroke-width="2"/>' +
+            '</g>' +
+            '<text x="140" y="74" text-anchor="middle" font-size="14" font-weight="900" fill="#BE123C">↔ 花瓣撐開</text>' +
+            '</svg>';
+        }
+        return '<svg viewBox="0 0 280 142">' +
+          '<line x1="16" y1="120" x2="264" y2="120" stroke="#94A3B8" stroke-width="4"/>' +
+          '<g' + mirror + '>' +
+            '<text class="a-bub" x="68" y="90" font-size="18">🫧</text>' +
+            '<text class="a-bub" x="204" y="84" font-size="20">🫧</text>' +
+            '<circle class="a-roll" cx="140" cy="106" r="13" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/>' +
+            '<g class="a-roll">' +
+              '<path d="M102 86 Q140 92 178 86 L182 94 Q140 102 98 94 Z" fill="#FDBA74" stroke="#C2410C" stroke-width="3"/>' +
+              '<text x="140" y="62" text-anchor="middle" font-size="14" font-weight="900" fill="#0369A1">⇄ 輕輕滾一滾</text>' +
+            '</g>' +
+          '</g></svg>';
+      }
+
+      /* ---------- Web Audio Synthesizer & Speech ---------- */
+      function unlockAudio() {
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+          if (state.settings.bgm && !bgmInt) startBgm();
+        } catch (e) {}
+      }
+
+      function tone(freq, dur, type, vol, delay) {
+        if (!audioCtx) return;
+        try {
+          var d = delay || 0;
+          var o = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          o.type = type || "sine";
+          o.frequency.setValueAtTime(freq, audioCtx.currentTime + d);
+          g.gain.setValueAtTime(0.001, audioCtx.currentTime + d);
+          g.gain.linearRampToValueAtTime(vol || 0.12, audioCtx.currentTime + d + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d + (dur || 0.14));
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(audioCtx.currentTime + d);
+          o.stop(audioCtx.currentTime + d + (dur || 0.14) + 0.02);
+        } catch (e) {}
+      }
+
+      var sfx = {
+        pop: function () { if (state.settings.sfx) tone(560, 0.07, "triangle", 0.1); },
+        tick: function () { if (state.settings.sfx) playBeep(900); },
+        switchChime: function () { if (state.settings.sfx) { tone(587, 0.12, "triangle", 0.13, 0); tone(880, 0.18, "triangle", 0.13, 0.08); } },
+        freezeBell: function () { if (state.settings.sfx) { tone(1174, 0.22, "sine", 0.14, 0); tone(1568, 0.28, "sine", 0.12, 0.08); } },
+        star: function () { if (state.settings.sfx) [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.2, "triangle", 0.14, i * 0.08); }); },
+        fanfare: function () { if (state.settings.sfx) [523, 659, 784, 659, 1047, 1319].forEach(function (f, i) { tone(f, 0.26, "triangle", 0.15, i * 0.09); }); }
+      };
+      function playBeep(f) { tone(f, 0.055, "sine", 0.09, 0); }
+
+      var MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 392.0];
+      var mIdx = 0;
+      function startBgm() {
+        stopBgm();
+        if (!state.settings.bgm) return;
+        bgmInt = setInterval(function () {
+          try {
+            if (state.settings.bgm && audioCtx && audioCtx.state === "running") {
+              tone(MELODY[mIdx % MELODY.length], 0.34, "sine", 0.025, 0);
+              mIdx++;
+            }
+          } catch (e) {}
+        }, 720);
+      }
+      function stopBgm() { if (bgmInt) { clearInterval(bgmInt); bgmInt = null; } }
+
+      function speak(text) {
+        if (!state.settings.voice) return;
+        try {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "zh-TW";
+          u.rate = 0.94;
+          u.pitch = 1.1;
+          var vs = window.speechSynthesis.getVoices() || [];
+          var pick = null;
+          for (var i = 0; i < vs.length; i++) {
+            var l = (vs[i].lang || "").toLowerCase();
+            if (l.indexOf("tw") !== -1) { pick = vs[i]; break; }
+            if (!pick && l.indexOf("zh") !== -1) pick = vs[i];
+          }
+          if (pick) u.voice = pick;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      /* ---------- UI Helpers ---------- */
+      var toastTimer = null;
+      function showToast(msg) {
+        var r = document.getElementById("toast-root");
+        if (!r) return;
+        r.innerHTML = '<div class="toast">' + msg + '</div>';
+        r.classList.remove("hidden");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { r.classList.add("hidden"); }, 1950);
+      }
+
+      function launchConfetti() {
+        try {
+          var c = document.getElementById("confetti-canvas");
+          if (!c || !c.getContext) return;
+          var ctx = c.getContext("2d");
+          c.width = c.offsetWidth || 380;
+          c.height = c.offsetHeight || 640;
+          var cols = ["#FFD447", "#FF7BAC", "#46B3FA", "#42D38F", "#9D80FF", "#FFFFFF"];
+          var pts = [];
+          for (var i = 0; i < 58; i++) {
+            pts.push({
+              x: c.width / 2 + (Math.random() - 0.5) * 160,
+              y: c.height * 0.4,
+              vx: (Math.random() - 0.5) * 13,
+              vy: -Math.random() * 12 - 3,
+              s: 6 + Math.random() * 7,
+              col: cols[i % cols.length],
+              r: Math.random() * 360,
+              vr: (Math.random() - 0.5) * 15
+            });
+          }
+          var f = 0;
+          function step() {
+            ctx.clearRect(0, 0, c.width, c.height);
+            for (var j = 0; j < pts.length; j++) {
+              var p = pts[j];
+              p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.r += p.vr;
+              ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r * Math.PI / 180);
+              ctx.fillStyle = p.col; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+              ctx.restore();
+            }
+            f++;
+            if (f < 82) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
+          }
+          requestAnimationFrame(step);
+        } catch (e) {}
+      }
+
+      function stopAllTimers() {
+        if (timerInt) { clearInterval(timerInt); timerInt = null; }
+        if (demoStepInt) { clearInterval(demoStepInt); demoStepInt = null; }
+      }
+
+      function openModal(html) {
+        var r = document.getElementById("modal-root");
+        if (!r) return;
+        r.innerHTML = '<div class="modal-backdrop"><div class="modal-card">' + html + '</div></div>';
+        r.classList.remove("hidden");
+      }
+      function closeModal() {
+        var r = document.getElementById("modal-root");
+        if (!r) return;
+        r.classList.add("hidden"); r.innerHTML = "";
+      }
+
+      function updateHeader() {
+        var bBgm = document.getElementById("btn-bgm");
+        var bSfx = document.getElementById("btn-sfx");
+        var bVoice = document.getElementById("btn-voice");
+        var dot = document.getElementById("sync-dot");
+        if (bBgm) { bBgm.classList.toggle("on", !!state.settings.bgm); bBgm.textContent = state.settings.bgm ? "🎵" : "🔇"; }
+        if (bSfx) { bSfx.classList.toggle("on", !!state.settings.sfx); bSfx.textContent = state.settings.sfx ? "🔊" : "🔈"; }
+        if (bVoice) { bVoice.classList.toggle("on", !!state.settings.voice); bVoice.textContent = state.settings.voice ? "🗣️" : "🤫"; }
+        if (dot) {
+          dot.className = "status-dot" + (state.syncState === "online" ? " online" : (state.syncState === "err" ? " err" : ""));
+        }
+      }
+
+      function render() {
+        updateHeader();
+        var main = document.getElementById("main-area");
+        var dock = document.getElementById("bottom-dock");
+        if (!main || !dock) return;
+
+        var tabs = dock.querySelectorAll(".dock-tab");
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle("active", tabs[i].getAttribute("data-tab") === currentTab);
+        }
+
+        if (activeMissionId) {
+          dock.classList.add("hidden");
+          renderMission(main, activeMissionId);
+        } else {
+          dock.classList.remove("hidden");
+          if (currentTab === "home") renderHome(main);
+          else if (currentTab === "stickers") renderStickers(main);
+          else if (currentTab === "sync") renderSyncPage(main);
+        }
+      }
+
+      /* ---------- Tab 1: Home View ---------- */
+      function renderHome(container) {
+        var v1n = state.v1Stars.length;
+        var v2n = state.v2Stars.length;
+        var curArr = selectedVer === 1 ? state.v1Stars : state.v2Stars;
+
+        function miniStars(n) {
+          var s = "";
+          for (var i = 0; i < 5; i++) s += (i < n ? "⭐" : "☆");
+          return s;
+        }
+
+        var cardsHtml = MISSIONS.map(function (m, idx) {
+          var spec = selectedVer === 1 ? m.v1 : m.v2;
+          var done = curArr.indexOf(m.id) !== -1;
+          return '<div class="mission-card ' + (done ? "done" : "") + '" data-mid="' + m.id + '">' +
+            '<div class="mission-ava" style="background:' + (done ? "#DCFCE7" : "#F0F9FF") + ';">' + mascotSvg(m.host, 50) + '</div>' +
+            '<div class="mission-info">' +
+              '<h3 class="mission-title">' + (idx + 1) + ". " + m.name + '<span class="mission-var">' + spec.sub + '</span></h3>' +
+              '<div class="chip-row">' +
+                '<span class="chip pos">' + (spec.posture.indexOf("坐") !== -1 ? "🪑 " : "🧍 ") + spec.posture + '</span>' +
+                '<span class="chip lr">' + (spec.footMode === "split" ? "👈👉 " : "👣 ") + spec.footText + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mission-star">' +
+              '<div style="font-size:24px;">' + (done ? "⭐" : "☆") + '</div>' +
+              '<div style="font-size:10px;font-weight:900;color:' + (done ? "#15803D" : "#1E82C9") + ';">' + (done ? "已拿星" : "出發") + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        container.innerHTML =
+          '<div class="hero-card">' +
+            '<div class="hero-trio">' +
+              '<div class="mascot-bob">' + mascotSvg("yuchi", 66) + '</div>' +
+              '<div class="mascot-bob d2">' + mascotSvg("skye", 76) + '</div>' +
+              '<div class="mascot-bob d3">' + mascotSvg("bluey", 66) + '</div>' +
+            '</div>' +
+            '<div class="hero-stats">' +
+              '<div class="hero-pill"><span style="font-size:26px;">🏆</span><div><div class="hp-num" style="color:#B45309;">' + state.monthCycles + ' 次</div><div class="hp-lbl">本月完成次數</div></div></div>' +
+              '<div class="hero-pill"><span style="font-size:26px;">⭐</span><div><div class="hp-num" style="color:#1E82C9;">' + state.totalStars + ' 顆</div><div class="hp-lbl">總累計星星</div></div></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="ver-grid">' +
+            '<div class="ver-card v1 ' + (selectedVer === 1 ? "selected" : "") + '" id="pick-v1">' +
+              (state.recommendedVer === 1 ? '<span class="ver-badge" style="background:#D64B82;">推薦先玩</span>' : '') +
+              '<div class="ver-title">版本一｜基礎冒險</div>' +
+              '<div class="ver-sub">經典變化 A</div>' +
+              '<div class="ver-mini-stars">' + miniStars(v1n) + '</div>' +
+              '<div class="ver-count">' + v1n + ' / 5 顆星</div>' +
+            '</div>' +
+            '<div class="ver-card v2 ' + (selectedVer === 2 ? "selected" : "") + '" id="pick-v2">' +
+              (state.recommendedVer === 2 ? '<span class="ver-badge glow">已解鎖！換我出發</span>' : '<span class="ver-badge" style="background:#94A3B8;">可自由點選</span>') +
+              '<div class="ver-title">版本二｜進階挑戰</div>' +
+              '<div class="ver-sub">趣味變化 B</div>' +
+              '<div class="ver-mini-stars">' + miniStars(v2n) + '</div>' +
+              '<div class="ver-count">' + v2n + ' / 5 顆星</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="mission-list">' + cardsHtml + '</div>';
+
+        document.getElementById("pick-v1").addEventListener("click", function () { unlockAudio(); sfx.pop(); selectedVer = 1; renderHome(container); });
+        document.getElementById("pick-v2").addEventListener("click", function () { unlockAudio(); sfx.pop(); selectedVer = 2; renderHome(container); });
+        var mCards = container.querySelectorAll(".mission-card");
+        for (var i = 0; i < mCards.length; i++) {
+          (function (el) {
+            el.addEventListener("click", function () {
+              unlockAudio(); sfx.pop();
+              activeMissionId = el.getAttribute("data-mid");
+              render();
+            });
+          })(mCards[i]);
+        }
+      }
+
+      /* ---------- Tab 2: Sticker & History View ---------- */
+      function renderStickers(container) {
+        var badgesHtml = MILESTONES.map(function (ms) {
+          var unlocked = state.totalCycles >= ms.need;
+          return '<div class="sticker-card ' + (unlocked ? "unlocked" : "") + '">' +
+            '<div class="sk-ico">' + (unlocked ? ms.icon : "🔒") + '</div>' +
+            '<div class="sk-title">' + ms.title + '</div>' +
+            '<div class="sk-sub">' + (unlocked ? "已獲得 ✓" : ms.sub) + '</div>' +
+          '</div>';
+        }).join("");
+
+        var logHtml = state.history.length === 0
+          ? '<div style="text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:12px;">還沒有紀錄喔，快去完成第一個任務吧！</div>'
+          : state.history.slice(0, 30).map(function (h) {
+              return '<div class="log-row"><span>' + h.text + '</span><span style="color:var(--muted);font-size:11px;flex-shrink:0;">' + h.date + '</span></div>';
+            }).join("");
+
+        container.innerHTML =
+          '<div class="hero-card" style="background:linear-gradient(135deg,#FEF08A,#FED7AA,#FBCFE8);">' +
+            '<h2 style="margin:0 0 8px;font-size:20px;font-weight:900;text-align:center;">🏅 成就貼紙本</h2>' +
+            '<div class="hero-stats">' +
+              '<div class="hero-pill"><span style="font-size:24px;">📅</span><div><div class="hp-num" style="color:#B45309;">' + state.monthCycles + ' 次</div><div class="hp-lbl">本月 (' + state.monthKey + ')</div></div></div>' +
+              '<div class="hero-pill"><span style="font-size:24px;">🔄</span><div><div class="hp-num" style="color:#6B4CD6;">' + state.totalCycles + ' 輪</div><div class="hp-lbl">歷史總完成輪數</div></div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-size:14px;font-weight:900;margin:4px 0;">✨ 里程碑貼紙收藏</div>' +
+          '<div class="sticker-grid">' + badgesHtml + '</div>' +
+          '<div class="log-card">' +
+            '<div style="font-size:14px;font-weight:900;margin-bottom:6px;">📒 最近完成紀錄</div>' +
+            logHtml +
+          '</div>';
+      }
+
+      /* ---------- Tab 3: Family Cloud Sync Page (No PIN) ---------- */
+      function renderSyncPage(container) {
+        var gasEl = document.getElementById("gas-code-area");
+        var gasCode = gasEl ? gasEl.value : "";
+        var badgeBg = state.syncState === "online" ? "#DCFCE7" : (state.syncState === "err" ? "#FEE2E2" : "#F1F5F9");
+        var badgeCol = state.syncState === "online" ? "#15803D" : (state.syncState === "err" ? "#B91C1C" : "#475569");
+
+        container.innerHTML =
+          '<div class="log-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+              '<h2 style="margin:0;font-size:18px;font-weight:900;">☁️ 家人同步與備份</h2>' +
+              '<span style="font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;background:' + badgeBg + ';color:' + badgeCol + ';">' + state.lastSyncText + '</span>' +
+            '</div>' +
+            '<p style="margin:0 0 8px;font-size:12px;font-weight:700;color:var(--muted);">免密碼、全家共用同一份紀錄。貼上 Google Apps Script 網址就能跨裝置同步到試算表！</p>' +
+
+            '<label class="field-lbl">Google Apps Script 網頁應用程式網址</label>' +
+            '<input class="field-inp" id="inp-api" placeholder="https://script.google.com/macros/s/.../exec" value="' + (state.apiUrl || "").replace(/"/g, "&quot;") + '" />' +
+
+            '<label class="field-lbl">家庭共用代號</label>' +
+            '<input class="field-inp" id="inp-room" value="' + (state.room || "family").replace(/"/g, "&quot;") + '" />' +
+
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">' +
+              '<button class="btn-3d btn-sky" id="s-save-push" style="font-size:13px;padding:11px 8px;">儲存並同步上傳</button>' +
+              '<button class="btn-3d btn-mint" id="s-pull" style="font-size:13px;padding:11px 8px;">從雲端讀取最新</button>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">' +
+              '<button class="btn-3d btn-white" id="s-test" style="font-size:12px;padding:9px 8px;">測試連線</button>' +
+              '<button class="btn-3d btn-gold" id="s-share" style="font-size:12px;padding:9px 8px;">複製家人同步連結</button>' +
+            '</div>' +
+
+            '<details class="gas-box">' +
+              '<summary>📄 檢視 / 複製 Google 試算表 Apps Script 程式碼</summary>' +
+              '<textarea class="field-inp" id="sync-gas-ta" rows="8" readonly style="margin-top:6px;font-family:monospace;font-size:11px;"></textarea>' +
+              '<button class="btn-3d btn-white" id="s-copy-gas" style="width:100%;margin-top:6px;font-size:12px;padding:8px;">一鍵複製程式碼</button>' +
+            '</details>' +
+
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">' +
+              '<button class="btn-3d btn-white" id="s-exp" style="font-size:12px;padding:9px;">匯出備份碼 (JSON)</button>' +
+              '<button class="btn-3d btn-white" id="s-imp" style="font-size:12px;padding:9px;">貼上匯入還原</button>' +
+            '</div>' +
+            '<button class="btn-3d btn-coral" id="s-reset-local" style="width:100%;margin-top:10px;font-size:13px;padding:10px;">重置本機星星（測試用）</button>' +
+          '</div>';
+
+        document.getElementById("sync-gas-ta").value = gasCode;
+
+        function readInputs() {
+          state.apiUrl = document.getElementById("inp-api").value.trim();
+          state.room = document.getElementById("inp-room").value.trim() || "family";
+        }
+
+        document.getElementById("s-save-push").addEventListener("click", function () {
+          readInputs(); saveState(false, { type: "手動同步", version: "雙版", mission: "同步狀態", monthCycles: state.monthCycles, totalStars: state.totalStars });
+          showToast(state.apiUrl ? "已儲存並上傳至雲端！" : "已儲存（本機模式）");
+          setTimeout(function () { renderSyncPage(container); }, 450);
+        });
+        document.getElementById("s-pull").addEventListener("click", function () {
+          readInputs(); pullCloud(false, function () { renderSyncPage(container); });
+        });
+        document.getElementById("s-test").addEventListener("click", function () {
+          readInputs();
+          if (!state.apiUrl) { showToast("請先貼上 Apps Script 網址喔！"); return; }
+          pullCloud(true, function (ok) {
+            showToast(state.syncState === "online" ? "連線成功 ✓" : "連線失敗，請檢查網址與權限");
+            renderSyncPage(container);
+          });
+        });
+        document.getElementById("s-share").addEventListener("click", function () {
+          readInputs();
+          var base = window.location.href.split("?")[0];
+          var link = state.apiUrl ? (base + "?api=" + encodeURIComponent(state.apiUrl) + "&room=" + encodeURIComponent(state.room)) : base;
+          copyText(link, "已複製家人專屬同步連結！可直接貼到 LINE");
+        });
+        document.getElementById("s-copy-gas").addEventListener("click", function () {
+          copyText(gasCode, "已複製 Google Apps Script 程式碼！");
+        });
+        document.getElementById("s-exp").addEventListener("click", function () {
+          copyText(JSON.stringify(state), "已複製 JSON 備份碼！");
+        });
+        document.getElementById("s-imp").addEventListener("click", function () {
+          openModal(
+            '<h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">貼上 JSON 備份碼還原</h3>' +
+            '<textarea class="field-inp" id="imp-area" rows="5" placeholder="貼上匯出的 JSON文字..."></textarea>' +
+            '<div style="display:flex;gap:8px;margin-top:10px;">' +
+              '<button class="btn-3d btn-white" id="imp-no" style="flex:1;">取消</button>' +
+              '<button class="btn-3d btn-sky" id="imp-yes" style="flex:1;">確認匯入</button>' +
+            '</div>'
+          );
+          document.getElementById("imp-no").addEventListener("click", closeModal);
+          document.getElementById("imp-yes").addEventListener("click", function () {
+            try {
+              var obj = JSON.parse(document.getElementById("imp-area").value);
+              state = Object.assign(defaultState(), obj);
+              saveState(true, null);
+              closeModal(); showToast("還原成功 ✓"); render();
+            } catch (e) { showToast("JSON 格式不正確喔！"); }
+          });
+        });
+        document.getElementById("s-reset-local").addEventListener("click", function () {
+          openModal(
+            '<h3 style="margin:0 0 8px;font-size:18px;font-weight:900;color:#D64B82;">確定要重置本機星星嗎？</h3>' +
+            '<p style="margin:0 0 14px;font-size:13px;font-weight:700;color:var(--muted);">將清空本機目前版本一與版本二的星星進度（不會刪除 Google 試算表上的歷史紀錄列）。</p>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button class="btn-3d btn-white" id="rs-no" style="flex:1;">取消</button>' +
+              '<button class="btn-3d btn-coral" id="rs-yes" style="flex:1;">確定重置</button>' +
+            '</div>'
+          );
+          document.getElementById("rs-no").addEventListener("click", closeModal);
+          document.getElementById("rs-yes").addEventListener("click", function () {
+            state.v1Stars = []; state.v2Stars = []; state.recommendedVer = 1; selectedVer = 1;
+            saveState(true, null); closeModal(); showToast("已重置本機星星"); render();
+          });
+        });
+      }
+
+      function copyText(str, okMsg) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = str;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast(okMsg);
+        } catch (e) {
+          showToast("請手動長按全選複製");
+        }
+      }
+
+      /* ---------- Mission Screen ---------- */
+      function renderMission(container, mid) {
+        stopAllTimers();
+        var m = MISSIONS[0];
+        for (var i = 0; i < MISSIONS.length; i++) if (MISSIONS[i].id === mid) { m = MISSIONS[i]; break; }
+        var spec = selectedVer === 1 ? m.v1 : m.v2;
+        var curStars = selectedVer === 1 ? state.v1Stars : state.v2Stars;
+        var already = curStars.indexOf(m.id) !== -1;
+
+        var demoPlaying = true;
+        var demoSlow = false;
+        var demoSide = spec.footMode === "split" ? "left" : "both";
+        var demoStep = 0;
+
+        var pIdx = 0;
+        var timeLeft = spec.phases[0].sec;
+        var running = false;
+        var timerDone = false;
+
+        function restartStepLoop() {
+          if (demoStepInt) clearInterval(demoStepInt);
+          demoStepInt = setInterval(function () {
+            if (!demoPlaying) return;
+            demoStep = (demoStep + 1) % 3;
+            var pills = container.querySelectorAll(".step-tile");
+            for (var j = 0; j < pills.length; j++) pills[j].classList.toggle("lit", j === demoStep);
+          }, demoSlow ? 1750 : 1050);
+        }
+        restartStepLoop();
+
+        function draw() {
+          var cp = spec.phases[pIdx] || { label: "準備完成！", sec: 1, cls: "go", freeze: false };
+          if (spec.footMode === "split" && cp.label.indexOf("右") !== -1) demoSide = "right";
+          else if (spec.footMode === "split" && cp.label.indexOf("左") !== -1) demoSide = "left";
+
+          var circ = 2 * Math.PI * 49;
+          var pct = cp.sec ? timeLeft / cp.sec : 0;
+          var sideText = demoSide === "right" ? "示範：右腳" : (demoSide === "left" ? "示範：左腳" : "示範：雙腳一起");
+
+          var stepsHtml = spec.steps.map(function (st, idx) {
+            return '<div class="step-tile ' + (idx === demoStep ? "lit" : "") + '"><span class="s-num">' + (idx + 1) + '</span>' + st + '</div>';
+          }).join("");
+
+          container.innerHTML =
+            '<div class="game-top">' +
+              '<button class="btn-3d btn-white" id="g-back" style="padding:8px 14px;font-size:14px;">◀ 回地圖</button>' +
+              '<button class="btn-3d btn-gold" id="g-speak" style="padding:7px 12px;font-size:12px;">🔊 唸任務給我聽</button>' +
+            '</div>' +
+
+            '<div class="game-card">' +
+              '<div style="text-align:center;">' +
+                '<h2 style="margin:0;font-size:21px;font-weight:900;">' + m.name + '（' + spec.sub + '）</h2>' +
+                '<div style="font-size:12px;font-weight:800;color:#1E82C9;margin-top:2px;">關主：' + m.hostName + ' ｜ ' + spec.tip + '</div>' +
+              '</div>' +
+
+              '<div class="demo-box">' +
+                '<div class="demo-head">' +
+                  '<span class="demo-badge">🎬 動態示範舞台</span>' +
+                  '<div class="demo-ctrls">' +
+                    '<button class="d-btn ' + (demoPlaying ? "active" : "") + '" id="d-play">' + (demoPlaying ? "⏸ 暫停" : "▶ 播放") + '</button>' +
+                    '<button class="d-btn ' + (demoSlow ? "active" : "") + '" id="d-speed">' + (demoSlow ? "🐢 慢動作 0.5x" : "🐇 正常 1x") + '</button>' +
+                    (spec.footMode === "split" ? '<button class="d-btn" id="d-mirror">' + (demoSide === "left" ? "👈 切右腳" : "👉 切左腳") + '</button>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="demo-stage ' + (demoPlaying ? "" : "paused") + '" data-speed="' + (demoSlow ? "slow" : "normal") + '" id="demo-stage">' +
+                  '<div class="side-pill">' + sideText + '</div>' +
+                  (cp.freeze && running ? '<div class="freeze-overlay"><div class="freeze-sign">🛑 定格！凍結！</div></div>' : '') +
+                  demoSvg(m.id, selectedVer, demoSide) +
+                '</div>' +
+                '<div class="steps-strip">' + stepsHtml + '</div>' +
+              '</div>' +
+
+              '<div class="info-grid">' +
+                '<div class="info-card"><strong>' + (spec.posture.indexOf("坐") !== -1 ? "🪑 姿勢" : "🧍 姿勢") + '</strong>' + spec.posture + '</div>' +
+                '<div class="info-card"><strong>🧰 準備道具</strong>' + spec.props + '</div>' +
+                '<div class="info-card"><strong>⏱️ 練習次數</strong>' + spec.repsText + '</div>' +
+                '<div class="info-card"><strong>' + (spec.footMode === "split" ? "👈👉 左右腳" : "👣 腳步") + '</strong>' + spec.footText + '</div>' +
+              '</div>' +
+
+              '<div class="parent-tip">' +
+                '<div><strong>爸媽一句話小叮嚀</strong></div>' +
+                '<div>✅ ' + spec.okTip + '</div>' +
+                '<div>⚠️ ' + spec.warnTip + '</div>' +
+              '</div>' +
+
+              '<div class="phase-pill ' + (timerDone ? "go" : cp.cls) + '">' + (timerDone ? "🎉 計時完成囉！" : cp.label) + '</div>' +
+              '<div class="ring-wrap">' +
+                '<svg width="122" height="122">' +
+                  '<circle cx="61" cy="61" r="49" fill="none" stroke="#E2E8F0" stroke-width="10"/>' +
+                  '<circle id="t-ring" cx="61" cy="61" r="49" fill="none" stroke="#46B3FA" stroke-width="10" stroke-dasharray="' + circ + '" stroke-dashoffset="' + (circ * (1 - pct)) + '" stroke-linecap="round"/>' +
+                '</svg>' +
+                '<div class="ring-num" id="t-num">' + (timerDone ? "✓" : timeLeft) + '</div>' +
+              '</div>' +
+
+              '<div class="ctrl-row">' +
+                '<button class="btn-3d btn-sky" id="t-go" style="flex:1;">' + (running ? "暫停 ⏸" : "開始計時 ▶") + '</button>' +
+                '<button class="btn-3d btn-mint" id="t-next" style="font-size:13px;">下一步 ⏭</button>' +
+                '<button class="btn-3d btn-white" id="t-reset" style="font-size:13px;">重設 ↺</button>' +
+              '</div>' +
+
+              '<button class="btn-3d btn-gold btn-big ' + (timerDone ? "pulse-cta" : "") + '" id="btn-claim">' +
+                (already ? "再玩一次！（已拿星 ⭐）" : "我完成啦！拿 1 顆星星 ⭐") +
+              '</button>' +
+            '</div>';
+
+          document.getElementById("g-back").addEventListener("click", function () { stopAllTimers(); sfx.pop(); activeMissionId = null; render(); });
+          document.getElementById("g-speak").addEventListener("click", function () {
+            unlockAudio();
+            speak(m.hostName + "說：" + m.name + "，" + spec.posture + "，道具：" + spec.props + "。" + spec.tip);
+          });
+          document.getElementById("d-play").addEventListener("click", function () { demoPlaying = !demoPlaying; draw(); });
+          document.getElementById("d-speed").addEventListener("click", function () { demoSlow = !demoSlow; restartStepLoop(); draw(); });
+          var dm = document.getElementById("d-mirror");
+          if (dm) dm.addEventListener("click", function () { demoSide = demoSide === "left" ? "right" : "left"; draw(); });
+
+          document.getElementById("t-go").addEventListener("click", toggleTimer);
+          document.getElementById("t-next").addEventListener("click", function () {
+            if (timerInt) { clearInterval(timerInt); timerInt = null; }
+            running = false;
+            pIdx++;
+            if (pIdx >= spec.phases.length) { timerDone = true; pIdx = spec.phases.length - 1; sfx.star(); }
+            else { timeLeft = spec.phases[pIdx].sec; sfx.switchChime(); }
+            draw();
+          });
+          document.getElementById("t-reset").addEventListener("click", function () {
+            if (timerInt) { clearInterval(timerInt); timerInt = null; }
+            running = false; timerDone = false; pIdx = 0; timeLeft = spec.phases[0].sec; sfx.pop(); draw();
+          });
+          document.getElementById("btn-claim").addEventListener("click", function () {
+            stopAllTimers();
+            claimStar(m);
+          });
+        }
+
+        function toggleTimer() {
+          unlockAudio();
+          if (timerDone) return;
+          if (running) {
+            running = false;
+            if (timerInt) { clearInterval(timerInt); timerInt = null; }
+            sfx.pop(); draw(); return;
+          }
+          running = true;
+          var fp = spec.phases[pIdx];
+          if (fp) {
+            if (fp.freeze) sfx.freezeBell(); else sfx.switchChime();
+            if (timeLeft === fp.sec && fp.speak) speak(fp.speak);
+          }
+          draw();
+
+          timerInt = setInterval(function () {
+            if (!running) return;
+            timeLeft--;
+            if (timeLeft > 0) {
+              if (timeLeft <= 3) sfx.tick();
+              var nEl = document.getElementById("t-num");
+              var rEl = document.getElementById("t-ring");
+              var cp = spec.phases[pIdx];
+              var circ = 2 * Math.PI * 49;
+              if (nEl) nEl.textContent = String(timeLeft);
+              if (rEl && cp) rEl.style.strokeDashoffset = String(circ * (1 - timeLeft / cp.sec));
+            } else {
+              pIdx++;
+              if (pIdx >= spec.phases.length) {
+                clearInterval(timerInt); timerInt = null;
+                running = false; timerDone = true;
+                sfx.star();
+                speak("太棒囉！計時完成，快點大按鈕拿星星！");
+                draw();
+              } else {
+                var np = spec.phases[pIdx];
+                timeLeft = np.sec;
+                if (np.freeze) sfx.freezeBell(); else sfx.switchChime();
+                if (np.speak) speak(np.speak);
+                draw();
+              }
+            }
+          }, 1000);
+        }
+
+        draw();
+      }
+
+      /* ---------- Dual-Version Progression & Cycle Reset ---------- */
+      function claimStar(m) {
+        var arr = selectedVer === 1 ? state.v1Stars : state.v2Stars;
+        var already = arr.indexOf(m.id) !== -1;
+        var verLabel = "版本" + (selectedVer === 1 ? "一" : "二");
+
+        if (!already) {
+          arr.push(m.id);
+          state.totalStars += 1;
+          state.history.unshift({ date: nowLabel(), text: "[" + verLabel + "] 完成「" + m.name + "」+1 ⭐" });
+          if (state.history.length > 60) state.history.length = 60;
+        }
+
+        var logEv = already ? null : {
+          type: "完成關卡",
+          version: verLabel,
+          mission: m.name,
+          monthCycles: state.monthCycles,
+          totalStars: state.totalStars
+        };
+
+        if (!already && selectedVer === 1 && state.v1Stars.length >= 5) {
+          state.recommendedVer = 2;
+          state.history.unshift({ date: nowLabel(), text: "🎉 版本一集滿 5 顆星！開啟版本二" });
+          saveState(false, { type: "版本一達陣", version: "版本一", mission: "5星集滿", monthCycles: state.monthCycles, totalStars: state.totalStars });
+          sfx.fanfare(); launchConfetti();
+          speak("太棒了！版本一集滿五顆星！快來開啟版本二進階挑戰！");
+          openModal(
+            '<div style="text-align:center;">' +
+              '<div style="font-size:50px;">🎉</div>' +
+              '<h2 style="margin:6px 0;font-size:22px;font-weight:900;">版本一集滿 5 顆星！</h2>' +
+              '<p style="font-size:14px;font-weight:700;color:var(--muted);margin:6px 0 16px;">你太厲害了！現在可以出發挑戰版本二囉！</p>' +
+              '<button class="btn-3d btn-mint btn-big" id="go-v2" style="margin-bottom:8px;">開啟版本二進階挑戰 🚀</button>' +
+              '<button class="btn-3d btn-white" id="go-home" style="width:100%;">先回首頁</button>' +
+            '</div>'
+          );
+          document.getElementById("go-v2").addEventListener("click", function () { closeModal(); activeMissionId = null; selectedVer = 2; render(); });
+          document.getElementById("go-home").addEventListener("click", function () { closeModal(); activeMissionId = null; render(); });
+          return;
+        }
+
+        if (!already && selectedVer === 2 && state.v2Stars.length >= 5) {
+          state.monthCycles += 1;
+          state.totalCycles += 1;
+          state.history.unshift({ date: nowLabel(), text: "🏆 雙版 10 關全部完成！本月第 " + state.monthCycles + " 次" });
+          state.v1Stars = [];
+          state.v2Stars = [];
+          state.recommendedVer = 1;
+          selectedVer = 1;
+          saveState(false, { type: "雙版輪迴完成", version: "版本二", mission: "第" + state.totalCycles + "輪完成", monthCycles: state.monthCycles, totalStars: state.totalStars });
+          sfx.fanfare(); launchConfetti();
+          speak("超級大勝利！兩個版本全部完成！獲得紀念獎盃！");
+          openModal(
+            '<div style="text-align:center;">' +
+              '<div style="font-size:54px;">🏆</div>' +
+              '<h2 style="margin:6px 0;font-size:22px;font-weight:900;">雙版 10 關大滿貫！</h2>' +
+              '<p style="font-size:14px;font-weight:700;color:var(--muted);margin:6px 0 16px;">本月累計完成次數已 <strong>+1</strong>（目前 ' + state.monthCycles + ' 次）！<br>已自動將兩版星星重置為 0/5，準備下一輪冒險！</p>' +
+              '<button class="btn-3d btn-gold btn-big" id="go-next-cycle">開始新一輪冒險 🔄</button>' +
+            '</div>'
+          );
+          document.getElementById("go-next-cycle").addEventListener("click", function () { closeModal(); activeMissionId = null; render(); });
+          return;
+        }
+
+        saveState(false, logEv);
+        if (!already) {
+          sfx.star(); launchConfetti();
+          speak("好棒喔！獲得一顆星星！");
+          showToast("完成「" + m.name + "」！獲得 +1 ⭐");
+        } else {
+          sfx.pop();
+          showToast("再玩一次超棒的！（已拿星 ⭐）");
+        }
+        activeMissionId = null;
+        render();
+      }
+
+      /* ---------- Boot ---------- */
+      function boot() {
+        try {
+          document.getElementById("btn-bgm").addEventListener("click", function () {
+            unlockAudio(); state.settings.bgm = !state.settings.bgm;
+            if (state.settings.bgm) startBgm(); else stopBgm();
+            saveState(true, null); showToast(state.settings.bgm ? "背景音樂已開啟" : "背景音樂已關閉");
+          });
+          document.getElementById("btn-sfx").addEventListener("click", function () {
+            unlockAudio(); state.settings.sfx = !state.settings.sfx;
+            if (state.settings.sfx) sfx.pop();
+            saveState(true, null); showToast(state.settings.sfx ? "音效已開啟" : "音效已關閉");
+          });
+          document.getElementById("btn-voice").addEventListener("click", function () {
+            unlockAudio(); state.settings.voice = !state.settings.voice;
+            if (state.settings.voice) speak("語音導覽已開啟");
+            saveState(true, null); showToast(state.settings.voice ? "語音導覽已開啟" : "語音導覽已關閉");
+          });
+          document.getElementById("btn-sync-top").addEventListener("click", function () {
+            unlockAudio(); sfx.pop(); stopAllTimers(); activeMissionId = null; currentTab = "sync"; render();
+          });
+
+          var tabs = document.querySelectorAll(".dock-tab");
+          for (var i = 0; i < tabs.length; i++) {
+            (function (btn) {
+              btn.addEventListener("click", function () {
+                unlockAudio(); sfx.pop(); stopAllTimers(); activeMissionId = null;
+                currentTab = btn.getAttribute("data-tab");
+                render();
+              });
+            })(tabs[i]);
+          }
+
+          render();
+          checkUrlParams();
+        } catch (err) {
+          var m = document.getElementById("main-area");
+          if (m) m.innerHTML = '<div class="error-banner">網頁載入發生錯誤，請重新整理：<br>' + String(err && err.message ? err.message : err) + '</div>';
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
